@@ -1500,7 +1500,7 @@
   </div>
 
   <!-- Toast Notification -->  <!-- Toast Notification -->
-  <div id="toastEl" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] bg-ink text-white text-xs px-4 py-3 rounded-2xl shadow-lg text-center leading-relaxed animate-fade-up"></div>
+  <div id="toastEl" class="hidden fixed top-16 left-4 right-4 mx-auto z-50 max-w-sm bg-ink text-white text-xs px-4 py-3 rounded-2xl shadow-lg text-center leading-relaxed"></div>
 
   <script>
     // =========================================================================
@@ -2036,7 +2036,7 @@
 
       // Option B: Direct Gemini API with user's local key
       if (state.apiKey && state.apiKey.trim()) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3657,7 +3657,15 @@
         if (err && err.code === 'auth/popup-closed-by-user') {
           return;
         }
-        showToast(`Google 登入失敗：${err.message || '請確認使用 Safari/Chrome 正式網址開啟'}`);
+        const msgStr = String(err?.message || '');
+        if (err?.code === 'auth/popup-blocked' || msgStr.includes('popup')) {
+          openInfoModal(
+            '請改用 iPhone Safari 開啟登入',
+            '你目前是在 LINE 或 App 內建瀏覽器開啟，Google 安全機制會封鎖彈窗登入。請點右下角「分享」或「⋮」→「以預設瀏覽器（Safari）開啟」後再點登入，還能順便加入主畫面！'
+          );
+          return;
+        }
+        showToast(`Google 登入失敗：${msgStr || '請確認使用 Safari/Chrome 正式網址開啟'}`);
       }
     }
 
