@@ -304,6 +304,67 @@
           </div>
         </div>
 
+        <!-- Today's Daily Weight & Water Tracker -->
+        <div class="grid grid-cols-1 gap-3">
+          <!-- 1. Today's Weight Check-in Card -->
+          <div class="app-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">⚖️</span>
+                <div>
+                  <div class="text-xs font-semibold text-ink">今日體重打卡</div>
+                  <div id="todayWeightDeltaText" class="text-[11px] text-muted">紀錄當天體重，自動追蹤 BMI 與進度</div>
+                </div>
+              </div>
+              <span id="todayBmiChip" class="text-[11px] px-2 py-0.5 rounded-full bg-sageLight text-sage font-semibold tabular-nums">BMI --</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="todayWeightMinusBtn" type="button" class="w-9 h-9 rounded-xl bg-stonebg hover:bg-sageLight border border-hairline text-xs font-semibold text-ink shrink-0 transition">-0.1</button>
+              <div class="relative flex-1">
+                <input id="todayWeightInput" type="number" step="0.1" min="25" max="250" placeholder="輸入今日體重" class="w-full px-3 py-2 pr-9 rounded-xl bg-stonebg border border-hairline text-sm font-semibold tabular-nums text-ink text-center focus:outline-none focus:border-sage" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted">kg</span>
+              </div>
+              <button id="todayWeightPlusBtn" type="button" class="w-9 h-9 rounded-xl bg-stonebg hover:bg-sageLight border border-hairline text-xs font-semibold text-ink shrink-0 transition">+0.1</button>
+              <button id="saveTodayWeightBtn" type="button" class="px-3.5 h-9 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-medium shrink-0 transition">記錄</button>
+            </div>
+
+            <!-- Goal Weight Progress Bar (shown when targetWeightKg is set) -->
+            <div id="weightGoalProgressWrap" class="hidden pt-2 border-t border-hairline space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="weightGoalStartLabel" class="text-muted tabular-nums">起始 -- kg</span>
+                <span id="weightGoalRemLabel" class="font-semibold text-sage tabular-nums">距離目標 -- kg</span>
+                <span id="weightGoalTargetLabel" class="text-muted tabular-nums">目標 -- kg</span>
+              </div>
+              <div class="h-1.5 w-full bg-sageLight rounded-full overflow-hidden">
+                <div id="weightGoalProgressBar" class="h-full bg-sage rounded-full bar-transition" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Daily Water Tracker Card -->
+          <div class="app-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">💧</span>
+                <span class="text-xs font-semibold text-ink">今日喝水追蹤</span>
+                <span class="text-[11px] text-muted">外食消水腫</span>
+              </div>
+              <span class="text-xs font-semibold text-sage tabular-nums"><span id="waterCurrentText">0</span> <span class="text-muted font-normal">/ <span id="waterTargetText">2200</span> ml</span></span>
+            </div>
+            <div class="h-2 w-full bg-sageLight rounded-full overflow-hidden">
+              <div id="waterProgressBar" class="h-full bg-[#4F7765] rounded-full bar-transition" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-add-water="250" class="add-water-btn px-3 py-1.5 rounded-xl bg-stonebg hover:bg-sageLight border border-hairline text-xs font-medium text-ink transition">+250 ml 一杯</button>
+                <button type="button" data-add-water="600" class="add-water-btn px-3 py-1.5 rounded-xl bg-stonebg hover:bg-sageLight border border-hairline text-xs font-medium text-ink transition">+600 ml 瓶裝</button>
+              </div>
+              <button type="button" data-add-water="-250" class="add-water-btn px-2.5 py-1.5 rounded-xl text-[11px] text-muted hover:text-roseSoft transition">-250</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Primary Action Area -->
         <div class="space-y-2.5">
           <!-- Main CTA: Photo / Text AI Breakdown -->
@@ -342,6 +403,24 @@
             </div>
           </div>
 
+          <!-- Bubble Tea Calculator + Exercise Quick Log -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="openDrinkModalBtn" type="button" class="app-card p-3.5 text-left hover:border-sage/40 active:scale-[0.99] transition flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-stonebg flex items-center justify-center shrink-0 text-sm">🧋</div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-ink truncate">手搖飲 3 秒算</div>
+                <div class="text-[11px] text-muted truncate mt-0.5">甜度 × 加料精算</div>
+              </div>
+            </button>
+            <button id="openExerciseModalBtn" type="button" class="app-card p-3.5 text-left hover:border-sage/40 active:scale-[0.99] transition flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-stonebg flex items-center justify-center shrink-0 text-sm">🏃</div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-ink truncate">運動消耗紀錄</div>
+                <div id="todayExerciseSub" class="text-[11px] text-muted truncate mt-0.5">今日消耗 0 kcal</div>
+              </div>
+            </button>
+          </div>
+
           <!-- Copy Yesterday + Remaining Calorie Meal Generator -->
           <div class="grid grid-cols-2 gap-2.5">
             <button id="copyYesterdayBtn" type="button" class="app-card p-3.5 text-left hover:border-sage/40 active:scale-[0.99] transition flex items-start gap-2.5">
@@ -359,6 +438,26 @@
               </div>
             </button>
           </div>
+        </div>
+
+        <!-- Today's Exercise Log (shown only when exercises logged) -->
+        <div id="todayExerciseListCard" class="hidden app-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-ink">🏃 當日運動消耗</span>
+            <span id="todayExerciseTotalBadge" class="text-sage font-semibold tabular-nums">-0 kcal</span>
+          </div>
+          <div id="todayExerciseItems" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 6. Bedtime Deficit & Weight Projection Card -->
+        <div class="app-card p-4 bg-sageLight/35 border-sage/15 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-sage flex items-center gap-1.5">
+              <span>🌙</span> 今日熱量赤字與目標預估
+            </span>
+            <span id="bedtimeDeficitBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-card border border-sage/20 text-sage font-semibold tabular-nums">--</span>
+          </div>
+          <p id="bedtimeProjectionText" class="text-xs text-ink leading-relaxed"></p>
         </div>
 
         <!-- Today's Meals List -->
@@ -1237,6 +1336,168 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: TAIWAN BUBBLE TEA CALCULATOR ==================== -->
+  <div id="drinkModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-hairline max-h-[90vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 pt-4 pb-3 border-b border-hairline flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🧋</span>
+          <h3 class="text-sm font-semibold text-ink">台灣手搖飲 3 秒計算機（大杯 700ml）</h3>
+        </div>
+        <button id="closeDrinkModalBtn" type="button" class="w-8 h-8 rounded-full bg-stonebg flex items-center justify-center text-muted hover:text-ink">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Base Drink -->
+        <div class="space-y-1.5">
+          <span class="text-xs font-medium text-ink">1. 選擇茶底／飲品基底</span>
+          <div class="grid grid-cols-2 gap-2" id="drinkBaseGroup">
+            <button type="button" data-drink-base="tea" class="drink-base-btn p-2.5 rounded-xl border border-sage bg-sageLight/60 text-left transition">
+              <div class="text-xs font-semibold text-sage">純茶（紅／綠／烏龍）</div>
+              <div class="text-[10px] text-muted">基底 0 kcal</div>
+            </button>
+            <button type="button" data-drink-base="freshmilk" class="drink-base-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">鮮奶茶／紅茶拿鐵</div>
+              <div class="text-[10px] text-muted">基底 ~175 kcal</div>
+            </button>
+            <button type="button" data-drink-base="creamer" class="drink-base-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">奶精奶茶</div>
+              <div class="text-[10px] text-muted">基底 ~310 kcal</div>
+            </button>
+            <button type="button" data-drink-base="yakult" class="drink-base-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">多多綠／水果茶</div>
+              <div class="text-[10px] text-muted">基底 ~210 kcal</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sugar Level -->
+        <div class="space-y-1.5">
+          <span class="text-xs font-medium text-ink">2. 選擇甜度</span>
+          <div class="grid grid-cols-3 gap-1.5" id="drinkSugarGroup">
+            <button type="button" data-sugar="0" class="drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition">無糖 (0g)</button>
+            <button type="button" data-sugar="5" class="drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition">一分糖 (5g)</button>
+            <button type="button" data-sugar="15" class="drink-sugar-btn py-2 rounded-xl border border-sage bg-sageLight/60 text-xs font-semibold text-sage transition">微糖三分 (15g)</button>
+            <button type="button" data-sugar="25" class="drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition">半糖五分 (25g)</button>
+            <button type="button" data-sugar="35" class="drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition">少糖七分 (35g)</button>
+            <button type="button" data-sugar="50" class="drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition">全糖 (50g)</button>
+          </div>
+        </div>
+
+        <!-- Toppings (Multi-select) -->
+        <div class="space-y-1.5">
+          <span class="text-xs font-medium text-ink">3. 加料（可複選）</span>
+          <div class="flex flex-wrap gap-1.5" id="drinkToppingsGroup">
+            <button type="button" data-top="boba" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">波霸／珍珠 (+200)</button>
+            <button type="button" data-top="coconut" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">椰果 (+85)</button>
+            <button type="button" data-top="pudding" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">統一布丁 (+115)</button>
+            <button type="button" data-top="cheese" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">芝士奶蓋 (+165)</button>
+            <button type="button" data-top="grassjelly" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">仙草凍／愛玉 (+35)</button>
+            <button type="button" data-top="agar" class="drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition">寒天晶球 (+45)</button>
+          </div>
+        </div>
+
+        <!-- Live Result Preview -->
+        <div class="bg-sageLight/60 border border-sage/20 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div id="drinkPreviewName" class="text-xs font-semibold text-ink">純茶（微糖）</div>
+            <div id="drinkPreviewMacros" class="text-[11px] text-muted tabular-nums mt-1">含糖約 15g · 碳水 15g · 脂 0g</div>
+          </div>
+          <div class="text-right">
+            <div id="drinkPreviewKcal" class="text-2xl font-bold text-sage tabular-nums">60</div>
+            <div class="text-[10px] text-muted">kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-hairline bg-card shrink-0">
+        <button id="saveDrinkBtn" type="button" class="w-full py-3 rounded-2xl bg-sage hover:bg-sageDark text-white text-sm font-semibold transition">一鍵記進今日餐點</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: EXERCISE CALORIE LOG ==================== -->
+  <div id="exerciseModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-hairline max-h-[90vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 pt-4 pb-3 border-b border-hairline flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🏃</span>
+          <h3 class="text-sm font-semibold text-ink">運動消耗快速記</h3>
+        </div>
+        <button id="closeExerciseModalBtn" type="button" class="w-8 h-8 rounded-full bg-stonebg flex items-center justify-center text-muted hover:text-ink">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="space-y-1.5">
+          <span class="text-xs font-medium text-ink">選擇運動項目</span>
+          <div class="grid grid-cols-2 gap-2" id="exerciseTypeGroup">
+            <button type="button" data-ex="walk" class="ex-type-btn p-2.5 rounded-xl border border-sage bg-sageLight/60 text-left transition">
+              <div class="text-xs font-semibold text-sage">🚶 快走／散步</div>
+              <div class="text-[10px] text-muted">MET 3.8</div>
+            </button>
+            <button type="button" data-ex="run" class="ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">🏃 慢跑</div>
+              <div class="text-[10px] text-muted">MET 8.0</div>
+            </button>
+            <button type="button" data-ex="weights" class="ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">🏋️ 健身房重訓</div>
+              <div class="text-[10px] text-muted">MET 5.5</div>
+            </button>
+            <button type="button" data-ex="ball" class="ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">🏀 籃球／羽球</div>
+              <div class="text-[10px] text-muted">MET 6.8</div>
+            </button>
+            <button type="button" data-ex="bike" class="ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">🚴 騎腳踏車／飛輪</div>
+              <div class="text-[10px] text-muted">MET 6.0</div>
+            </button>
+            <button type="button" data-ex="yoga" class="ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition">
+              <div class="text-xs font-semibold text-ink">🧘 瑜珈／居家核心</div>
+              <div class="text-[10px] text-muted">MET 3.5</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-ink">運動時間（分鐘）</span>
+            <div class="flex gap-1">
+              <button type="button" data-ex-min="20" class="ex-min-chip px-2 py-0.5 rounded-lg bg-stonebg text-[11px] text-muted hover:text-sage">20分</button>
+              <button type="button" data-ex-min="30" class="ex-min-chip px-2 py-0.5 rounded-lg bg-stonebg text-[11px] text-muted hover:text-sage">30分</button>
+              <button type="button" data-ex-min="45" class="ex-min-chip px-2 py-0.5 rounded-lg bg-stonebg text-[11px] text-muted hover:text-sage">45分</button>
+              <button type="button" data-ex-min="60" class="ex-min-chip px-2 py-0.5 rounded-lg bg-stonebg text-[11px] text-muted hover:text-sage">60分</button>
+            </div>
+          </div>
+          <input id="exerciseMinInput" type="number" min="5" max="300" value="30" class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-hairline text-sm font-semibold tabular-nums text-ink focus:outline-none focus:border-sage" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-ink cursor-pointer bg-stonebg rounded-xl p-3">
+          <input id="includeExerciseBudgetToggle" type="checkbox" checked class="rounded accent-sage" />
+          <span>將運動消耗加回「今日剩餘熱量額度」</span>
+        </label>
+
+        <div class="bg-sageLight/60 border border-sage/20 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-sage">預估消耗熱量</div>
+            <div id="exCalcWeightNote" class="text-[11px] text-muted mt-0.5">依目前體重 62 kg 換算</div>
+          </div>
+          <div class="text-right">
+            <div id="exPreviewKcal" class="text-2xl font-bold text-sage tabular-nums">118</div>
+            <div class="text-[10px] text-muted">kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-hairline bg-card shrink-0">
+        <button id="saveExerciseBtn" type="button" class="w-full py-3 rounded-2xl bg-sage hover:bg-sageDark text-white text-sm font-semibold transition">記進今日運動紀錄</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->  <!-- Toast Notification -->
   <div id="toastEl" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[90%] bg-ink text-white text-xs px-4 py-3 rounded-2xl shadow-lg text-center leading-relaxed animate-fade-up"></div>
 
@@ -1427,6 +1688,9 @@
         frozenDates: [], // ['YYYY-MM-DD']
         mealsByDate: {}, // { 'YYYY-MM-DD': [ mealObj, ... ] }
         weightsByDate: {}, // { 'YYYY-MM-DD': 64.5 }
+        waterByDate: {}, // { 'YYYY-MM-DD': 1250 }
+        exercisesByDate: {}, // { 'YYYY-MM-DD': [{ id, name, minutes, kcal }] }
+        includeExerciseInBudget: true,
         foodLibrary: [...DEFAULT_PRESET_FOODS],
         weeklyReview: ''
       };
@@ -1589,10 +1853,23 @@
       );
     }
 
+    function getDayExerciseKcal(dateKey) {
+      const list = (state.exercisesByDate && state.exercisesByDate[dateKey]) || [];
+      return list.reduce((s, ex) => s + (Number(ex.kcal) || 0), 0);
+    }
+
+    function getCurrentWeightKg(dateKey = activeDateKey) {
+      if (state.weightsByDate && state.weightsByDate[dateKey]) return Number(state.weightsByDate[dateKey]);
+      const keys = Object.keys(state.weightsByDate || {}).sort();
+      if (keys.length > 0) return Number(state.weightsByDate[keys[keys.length - 1]]);
+      return Number(state.userProfile?.weightKg) || 62;
+    }
+
     function getRemainingBudget(dateKey) {
       const t = getDayTotals(dateKey);
+      const exBonus = state.includeExerciseInBudget !== false ? getDayExerciseKcal(dateKey) : 0;
       return {
-        kcal: Math.round(state.goals.kcal - t.kcal),
+        kcal: Math.round(state.goals.kcal + exBonus - t.kcal),
         protein: Math.round((state.goals.protein - t.protein) * 10) / 10,
         carbs: Math.round((state.goals.carbs - t.carbs) * 10) / 10,
         fat: Math.round((state.goals.fat - t.fat) * 10) / 10
@@ -2329,11 +2606,13 @@
 
       const totals = getDayTotals(activeDateKey);
       const g = state.goals;
-      const remainingKcal = Math.round(g.kcal - totals.kcal);
+      const exKcal = getDayExerciseKcal(activeDateKey);
+      const effectiveTargetKcal = g.kcal + (state.includeExerciseInBudget !== false ? exKcal : 0);
+      const remainingKcal = Math.round(effectiveTargetKcal - totals.kcal);
 
       // Ring calculation (r=54 -> C = 339.29)
       const C = 339.29;
-      const pct = g.kcal > 0 ? Math.min(1, totals.kcal / g.kcal) : 0;
+      const pct = effectiveTargetKcal > 0 ? Math.min(1, totals.kcal / effectiveTargetKcal) : 0;
       const ring = document.getElementById('calorieRing');
       ring.style.strokeDashoffset = (C * (1 - pct)).toFixed(2);
       if (remainingKcal < 0) {
@@ -2351,7 +2630,7 @@
       }
 
       document.getElementById('consumedKcalText').textContent = totals.kcal;
-      document.getElementById('targetKcalText').textContent = g.kcal;
+      document.getElementById('targetKcalText').textContent = exKcal > 0 && state.includeExerciseInBudget !== false ? `${g.kcal}+${exKcal}` : g.kcal;
       document.getElementById('proteinVal').textContent = totals.protein;
       document.getElementById('proteinTarget').textContent = g.protein;
       document.getElementById('carbsVal').textContent = totals.carbs;
@@ -2389,6 +2668,7 @@
 
       // Render Today Meals
       const meals = state.mealsByDate[activeDateKey] || [];
+      renderTodayWellnessWidgets(totals, exKcal);
       document.getElementById('mealCountLabel').textContent = `${meals.length} 筆`;
       const container = document.getElementById('todayMealsContainer');
 
@@ -2594,6 +2874,116 @@
       return list;
     }
 
+    function renderTodayWellnessWidgets(totals, exKcal) {
+      // 1. Today's Weight Card
+      const wMap = state.weightsByDate || {};
+      const sortedWKeys = Object.keys(wMap).sort();
+      const activeWeight = wMap[activeDateKey];
+      const latestWeight = getCurrentWeightKg(activeDateKey);
+
+      const wInput = document.getElementById('todayWeightInput');
+      if (wInput && document.activeElement !== wInput) {
+        wInput.value = activeWeight !== undefined ? activeWeight : latestWeight;
+      }
+
+      const bmiInfo = computeBmiInfo(state.userProfile?.heightCm || 165, latestWeight);
+      const bmiChip = document.getElementById('todayBmiChip');
+      if (bmiChip) bmiChip.textContent = `BMI ${bmiInfo.bmi} (${bmiInfo.status})`;
+
+      const deltaEl = document.getElementById('todayWeightDeltaText');
+      if (deltaEl) {
+        const prevKeys = sortedWKeys.filter(k => k < activeDateKey);
+        if (activeWeight !== undefined && prevKeys.length > 0) {
+          const prevW = Number(wMap[prevKeys[prevKeys.length - 1]]);
+          const diff = Math.round((activeWeight - prevW) * 10) / 10;
+          if (diff < 0) deltaEl.innerHTML = `今日已打卡 <strong class="text-sage">▼ ${Math.abs(diff)} kg</strong>（較上次紀錄）`;
+          else if (diff > 0) deltaEl.innerHTML = `今日已打卡 <strong class="text-amberSoft">▲ ${diff} kg</strong>（單日波動別焦慮，看日曆 7 日線）`;
+          else deltaEl.innerHTML = `今日已打卡 <strong class="text-ink">持平 0.0 kg</strong>（維持穩定）`;
+        } else if (activeWeight !== undefined) {
+          deltaEl.textContent = `當日已記錄 ${activeWeight} kg，明天繼續打卡看變化`;
+        } else {
+          deltaEl.textContent = `今日尚未記錄（最近一次 ${latestWeight} kg）`;
+        }
+      }
+
+      // Weight Goal Progress Bar
+      const targetW = parseFloat(state.userProfile?.targetWeightKg);
+      const progWrap = document.getElementById('weightGoalProgressWrap');
+      if (progWrap && !isNaN(targetW) && targetW >= 30) {
+        progWrap.classList.remove('hidden');
+        const startW = sortedWKeys.length > 0 ? Number(wMap[sortedWKeys[0]]) : (Number(state.userProfile?.weightKg) || latestWeight);
+        const totalDist = Math.abs(startW - targetW);
+        const remDist = Math.round(Math.abs(latestWeight - targetW) * 10) / 10;
+        let pct = 0;
+        if (totalDist > 0.05) {
+          const moved = startW > targetW ? (startW - latestWeight) : (latestWeight - startW);
+          pct = Math.max(0, Math.min(100, Math.round((moved / totalDist) * 100)));
+        } else if (remDist <= 0.1) {
+          pct = 100;
+        }
+        document.getElementById('weightGoalStartLabel').textContent = `起始 ${startW} kg`;
+        document.getElementById('weightGoalTargetLabel').textContent = `目標 ${targetW} kg`;
+        document.getElementById('weightGoalRemLabel').textContent = remDist <= 0.1 ? '🎉 已達目標體重！' : `距離目標還差 ${remDist} kg`;
+        document.getElementById('weightGoalProgressBar').style.width = `${pct}%`;
+      } else if (progWrap) {
+        progWrap.classList.add('hidden');
+      }
+
+      // 2. Daily Water Tracker
+      const waterMl = Number((state.waterByDate && state.waterByDate[activeDateKey]) || 0);
+      const waterTarget = Math.max(1500, Math.round((latestWeight * 35) / 50) * 50);
+      document.getElementById('waterCurrentText').textContent = waterMl;
+      document.getElementById('waterTargetText').textContent = waterTarget;
+      document.getElementById('waterProgressBar').style.width = `${Math.min(100, Math.round((waterMl / waterTarget) * 100))}%`;
+
+      // 3. Today's Exercise Card & Subtext
+      const exList = (state.exercisesByDate && state.exercisesByDate[activeDateKey]) || [];
+      document.getElementById('todayExerciseSub').textContent = exKcal > 0 ? `今日消耗 ${exKcal} kcal` : '記一筆換算消耗';
+      const exCard = document.getElementById('todayExerciseListCard');
+      if (exList.length > 0) {
+        exCard.classList.remove('hidden');
+        document.getElementById('todayExerciseTotalBadge').textContent = `-${exKcal} kcal${state.includeExerciseInBudget !== false ? '（已加回額度）' : ''}`;
+        document.getElementById('todayExerciseItems').innerHTML = exList.map(ex => `
+          <div class="flex items-center justify-between bg-stonebg rounded-xl px-3 py-2 text-xs">
+            <span class="text-ink font-medium">${escapeHtml(ex.name)} · ${ex.minutes} 分鐘</span>
+            <div class="flex items-center gap-2">
+              <span class="text-sage font-semibold tabular-nums">-${ex.kcal} kcal</span>
+              <button type="button" data-del-ex="${ex.id}" class="del-ex-btn text-muted hover:text-roseSoft">×</button>
+            </div>
+          </div>`).join('');
+      } else {
+        exCard.classList.add('hidden');
+      }
+
+      // 4. Bedtime Deficit & Goal Projection
+      const p = state.userProfile || {};
+      const calc = computeGoalsFromProfile(p.gender || 'female', p.age || 25, p.heightCm || 165, latestWeight, p.activityFactor || 1.2, p.goalType || 'cut', p.paceDeficit || 350);
+      const tdeeWithEx = calc.tdee + exKcal;
+      const netDeficit = Math.round(tdeeWithEx - totals.kcal);
+      const badgeEl = document.getElementById('bedtimeDeficitBadge');
+      const projEl = document.getElementById('bedtimeProjectionText');
+
+      if (totals.kcal === 0) {
+        badgeEl.textContent = `TDEE 約 ${tdeeWithEx} kcal`;
+        projEl.textContent = `記下今日餐點後，這裡會在睡前自動為你估算今日實際熱量赤字與距離目標體重的預估週數。`;
+      } else if (netDeficit > 0) {
+        const weeklyKg = Math.round(((netDeficit * 7) / 7700) * 100) / 100;
+        badgeEl.textContent = `赤字 -${netDeficit} kcal`;
+        let targetSentence = `照今天節奏，每週約可穩定減脂 ${weeklyKg} kg。`;
+        if (!isNaN(targetW) && latestWeight > targetW && weeklyKg > 0.05) {
+          const weeks = Math.max(1, Math.ceil((latestWeight - targetW) / weeklyKg));
+          targetSentence = `照今天節奏（約 ${weeklyKg} kg/週），預計約 ${weeks} 週可達到目標體重 ${targetW} kg！`;
+        }
+        projEl.textContent = `今日總消耗（TDEE ${calc.tdee}${exKcal ? ' + 運動 ' + exKcal : ''}）減去攝取 ${totals.kcal} kcal，共創造 ${netDeficit} kcal 赤字。${targetSentence}`;
+      } else {
+        const surplus = Math.abs(netDeficit);
+        badgeEl.textContent = `盈餘 +${surplus} kcal`;
+        projEl.textContent = p.goalType === 'bulk'
+          ? `今日熱量盈餘 +${surplus} kcal，很符合增肌節奏，記得確認蛋白質有吃夠 ${state.goals.protein}g！`
+          : `今日較總消耗微幅多出 ${surplus} kcal，睡前多喝點水幫助代謝，明天回歸正常飲食就好。`;
+      }
+    }
+
     function renderGuideView() {
       const p = state.userProfile || {};
       const bmiInfo = computeBmiInfo(p.heightCm, p.weightKg);
@@ -2787,31 +3177,58 @@
         weightChartInstance = null;
       }
 
-      const recentKeys = weightKeys.slice(-14);
+      const recentKeys = weightKeys.slice(-21);
       const labels = recentKeys.length ? recentKeys.map(k => k.slice(5)) : ['尚無資料'];
-      const data = recentKeys.length ? recentKeys.map(k => state.weightsByDate[k]) : [0];
+      const dailyData = recentKeys.length ? recentKeys.map(k => Number(state.weightsByDate[k])) : [0];
+
+      // 7-day rolling moving average (anti-water-retention anxiety line)
+      const ma7Data = recentKeys.map((_, idx) => {
+        const start = Math.max(0, idx - 6);
+        const slice = dailyData.slice(start, idx + 1);
+        const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+        return Math.round(avg * 100) / 100;
+      });
 
       weightChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
           labels,
-          datasets: [{
-            label: '體重 (kg)',
-            data,
-            borderColor: '#3A5A40',
-            backgroundColor: 'rgba(58, 90, 64, 0.08)',
-            borderWidth: 2,
-            pointRadius: recentKeys.length ? 3.5 : 0,
-            pointBackgroundColor: '#3A5A40',
-            tension: 0.3,
-            fill: true
-          }]
+          datasets: [
+            {
+              label: '當日體重 (kg)',
+              data: dailyData,
+              borderColor: '#A3B18A',
+              backgroundColor: 'rgba(163, 177, 138, 0.08)',
+              borderWidth: 1.5,
+              borderDash: [4, 3],
+              pointRadius: recentKeys.length ? 3 : 0,
+              pointBackgroundColor: '#A3B18A',
+              tension: 0.25,
+              fill: false
+            },
+            {
+              label: '7 日平均趨勢線',
+              data: recentKeys.length ? ma7Data : [0],
+              borderColor: '#3A5A40',
+              backgroundColor: 'rgba(58, 90, 64, 0.09)',
+              borderWidth: 2.5,
+              pointRadius: recentKeys.length ? 2 : 0,
+              pointBackgroundColor: '#3A5A40',
+              tension: 0.35,
+              fill: true
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: false },
+            legend: {
+              display: true,
+              position: 'top',
+              align: 'end',
+              labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, color: '#6B706C', font: { size: 10 } }
+            },
             tooltip: {
               backgroundColor: '#1F2421',
               titleFont: { size: 11 },
@@ -4287,12 +4704,250 @@
     }
 
     // =========================================================================
+    // 10C. DAILY WEIGHT, WATER, BUBBLE TEA & EXERCISE BINDINGS
+    // =========================================================================
+    const DRINK_BASES = {
+      tea: { name: '純茶', kcal: 0, p: 0, c: 0, f: 0, sodium: 15 },
+      freshmilk: { name: '鮮奶茶', kcal: 175, p: 8, c: 12, f: 10, sodium: 110 },
+      creamer: { name: '奶精奶茶', kcal: 310, p: 2, c: 28, f: 21, sodium: 95 },
+      yakult: { name: '多多綠／水果茶', kcal: 210, p: 2, c: 48, f: 0.5, sodium: 45 }
+    };
+    const DRINK_TOPPINGS = {
+      boba: { name: '波霸珍珠', kcal: 200, p: 0.5, c: 48, f: 0.5 },
+      coconut: { name: '椰果', kcal: 85, p: 0, c: 21, f: 0 },
+      pudding: { name: '布丁', kcal: 115, p: 2, c: 16, f: 4.5 },
+      cheese: { name: '芝士奶蓋', kcal: 165, p: 2, c: 7, f: 14 },
+      grassjelly: { name: '仙草／愛玉', kcal: 35, p: 0.5, c: 8, f: 0 },
+      agar: { name: '寒天晶球', kcal: 45, p: 0, c: 11, f: 0 }
+    };
+    const EXERCISE_METS = {
+      walk: { name: '快走／散步', met: 3.8 },
+      run: { name: '慢跑', met: 8.0 },
+      weights: { name: '健身房重訓', met: 5.5 },
+      ball: { name: '籃球／羽球', met: 6.8 },
+      bike: { name: '騎腳踏車／飛輪', met: 6.0 },
+      yoga: { name: '瑜珈／居家核心', met: 3.5 }
+    };
+
+    let drinkDraft = { base: 'tea', sugarG: 15, toppings: [] };
+    let exDraft = { type: 'walk' };
+
+    function computeDrinkDraft() {
+      const b = DRINK_BASES[drinkDraft.base] || DRINK_BASES.tea;
+      const sugarKcal = drinkDraft.sugarG * 4;
+      const sugarNames = { 0: '無糖', 5: '一分糖', 15: '微糖', 25: '半糖', 35: '少糖', 50: '全糖' };
+      let kcal = b.kcal + sugarKcal;
+      let p = b.p, c = b.c + drinkDraft.sugarG, f = b.f;
+      const topNames = [];
+      drinkDraft.toppings.forEach(tKey => {
+        const t = DRINK_TOPPINGS[tKey];
+        if (t) { kcal += t.kcal; p += t.p; c += t.c; f += t.f; topNames.push(t.name); }
+      });
+      const fullName = `${b.name}${topNames.length ? '加' + topNames.join('＋') : ''}（${sugarNames[drinkDraft.sugarG] || '微糖'}）`;
+      return {
+        name: fullName,
+        kcal: Math.round(kcal),
+        protein: Math.round(p * 10) / 10,
+        carbs: Math.round(c * 10) / 10,
+        fat: Math.round(f * 10) / 10,
+        sugarG: drinkDraft.sugarG + (drinkDraft.toppings.includes('boba') ? 12 : 0),
+        sodium: b.sodium
+      };
+    }
+
+    function updateDrinkPreview() {
+      const r = computeDrinkDraft();
+      document.getElementById('drinkPreviewName').textContent = r.name;
+      document.getElementById('drinkPreviewKcal').textContent = r.kcal;
+      document.getElementById('drinkPreviewMacros').textContent = `含糖約 ${r.sugarG}g · 碳水 ${r.carbs}g · 脂 ${r.fat}g · 蛋 ${r.protein}g`;
+    }
+
+    function updateExercisePreview() {
+      const w = getCurrentWeightKg(activeDateKey);
+      const mins = Math.max(1, Number(document.getElementById('exerciseMinInput').value) || 30);
+      const ex = EXERCISE_METS[exDraft.type] || EXERCISE_METS.walk;
+      const burned = Math.round(ex.met * w * (mins / 60));
+      document.getElementById('exCalcWeightNote').textContent = `依目前體重 ${w} kg × ${mins} 分鐘估算`;
+      document.getElementById('exPreviewKcal').textContent = burned;
+      return { name: ex.name, minutes: mins, kcal: burned };
+    }
+
+    function bindWellnessFeatureEvents() {
+      // 1. Today Weight Card
+      document.getElementById('todayWeightMinusBtn').addEventListener('click', () => {
+        const el = document.getElementById('todayWeightInput');
+        const cur = parseFloat(el.value) || getCurrentWeightKg(activeDateKey);
+        el.value = Math.max(25, Math.round((cur - 0.1) * 10) / 10);
+      });
+      document.getElementById('todayWeightPlusBtn').addEventListener('click', () => {
+        const el = document.getElementById('todayWeightInput');
+        const cur = parseFloat(el.value) || getCurrentWeightKg(activeDateKey);
+        el.value = Math.min(250, Math.round((cur + 0.1) * 10) / 10);
+      });
+      document.getElementById('saveTodayWeightBtn').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('todayWeightInput').value);
+        if (isNaN(val) || val < 25 || val > 250) {
+          showToast('請輸入合理的體重數值 (25–250 kg)');
+          return;
+        }
+        const rounded = Math.round(val * 10) / 10;
+        const oldW = Number(state.userProfile?.weightKg) || rounded;
+        state.weightsByDate = state.weightsByDate || {};
+        state.weightsByDate[activeDateKey] = rounded;
+        if (activeDateKey === getTodayKey() && state.userProfile) {
+          state.userProfile.weightKg = rounded;
+        }
+        safeSaveState();
+        renderAll();
+        if (Math.abs(rounded - oldW) >= 2) {
+          showToast(`⚖️ 已記錄 ${rounded} kg！體重變化已達 2kg，建議到「設定」重新試算一次 TDEE 喔。`);
+        } else {
+          showToast(`⚖️ 已記錄 ${activeDateKey} 體重 ${rounded} kg！`);
+        }
+      });
+
+      // 2. Water Tracker
+      document.querySelectorAll('.add-water-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.addWater) || 0;
+          state.waterByDate = state.waterByDate || {};
+          const cur = Number(state.waterByDate[activeDateKey] || 0);
+          state.waterByDate[activeDateKey] = Math.max(0, cur + delta);
+          safeSaveState();
+          renderTodayView();
+          if (delta > 0) showToast(`💧 已記錄喝水 +${delta} ml（今日累計 ${state.waterByDate[activeDateKey]} ml）`);
+        });
+      });
+
+      // 3. Bubble Tea Calculator Modal
+      document.getElementById('openDrinkModalBtn').addEventListener('click', () => {
+        updateDrinkPreview();
+        document.getElementById('drinkModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('closeDrinkModalBtn').addEventListener('click', () => {
+        document.getElementById('drinkModal').classList.add('hidden');
+      });
+      document.querySelectorAll('.drink-base-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          drinkDraft.base = btn.dataset.drinkBase;
+          document.querySelectorAll('.drink-base-btn').forEach(b => {
+            const act = b.dataset.drinkBase === drinkDraft.base;
+            b.className = act
+              ? 'drink-base-btn p-2.5 rounded-xl border border-sage bg-sageLight/60 text-left transition'
+              : 'drink-base-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition';
+          });
+          updateDrinkPreview();
+        });
+      });
+      document.querySelectorAll('.drink-sugar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          drinkDraft.sugarG = Number(btn.dataset.sugar);
+          document.querySelectorAll('.drink-sugar-btn').forEach(b => {
+            const act = Number(b.dataset.sugar) === drinkDraft.sugarG;
+            b.className = act
+              ? 'drink-sugar-btn py-2 rounded-xl border border-sage bg-sageLight/60 text-xs font-semibold text-sage transition'
+              : 'drink-sugar-btn py-2 rounded-xl border border-hairline bg-stonebg text-xs text-muted transition';
+          });
+          updateDrinkPreview();
+        });
+      });
+      document.querySelectorAll('.drink-top-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.top;
+          if (drinkDraft.toppings.includes(k)) drinkDraft.toppings = drinkDraft.toppings.filter(x => x !== k);
+          else drinkDraft.toppings.push(k);
+          document.querySelectorAll('.drink-top-btn').forEach(b => {
+            const act = drinkDraft.toppings.includes(b.dataset.top);
+            b.className = act
+              ? 'drink-top-btn px-3 py-1.5 rounded-full text-xs border border-sage bg-sageLight text-sage font-medium transition'
+              : 'drink-top-btn px-3 py-1.5 rounded-full text-xs border border-hairline bg-stonebg text-muted transition';
+          });
+          updateDrinkPreview();
+        });
+      });
+      document.getElementById('saveDrinkBtn').addEventListener('click', () => {
+        const r = computeDrinkDraft();
+        const hitMf = state.minefields.filter(mf => mf === '含糖飲料' && r.sugarG > 0);
+        addMealToDate(activeDateKey, {
+          id: 'drink_' + Date.now(),
+          slot: '點心',
+          name: r.name,
+          confidence: '高',
+          hiddenCalorieNote: r.sugarG > 0 ? `本杯含糖約 ${r.sugarG}g（建議每日精製糖低於 25g）` : '無糖茶飲無負擔！',
+          triggeredMinefields: hitMf,
+          coachComment: generateCoachCommentLocal(state.persona, { ...r, fiber: 0 }, r.name, hitMf),
+          items: [{ name: r.name, grams: 700, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat, fiber: 0, sodium: r.sodium }]
+        });
+        document.getElementById('drinkModal').classList.add('hidden');
+        showToast(`🧋 已記進「${r.name}」(${r.kcal} kcal)`);
+      });
+
+      // 4. Exercise Modal
+      document.getElementById('openExerciseModalBtn').addEventListener('click', () => {
+        document.getElementById('includeExerciseBudgetToggle').checked = state.includeExerciseInBudget !== false;
+        updateExercisePreview();
+        document.getElementById('exerciseModal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+      document.getElementById('closeExerciseModalBtn').addEventListener('click', () => {
+        document.getElementById('exerciseModal').classList.add('hidden');
+      });
+      document.querySelectorAll('.ex-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          exDraft.type = btn.dataset.ex;
+          document.querySelectorAll('.ex-type-btn').forEach(b => {
+            const act = b.dataset.ex === exDraft.type;
+            b.className = act
+              ? 'ex-type-btn p-2.5 rounded-xl border border-sage bg-sageLight/60 text-left transition'
+              : 'ex-type-btn p-2.5 rounded-xl border border-hairline bg-stonebg text-left transition';
+          });
+          updateExercisePreview();
+        });
+      });
+      document.querySelectorAll('.ex-min-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('exerciseMinInput').value = btn.dataset.exMin;
+          updateExercisePreview();
+        });
+      });
+      document.getElementById('exerciseMinInput').addEventListener('input', updateExercisePreview);
+      document.getElementById('includeExerciseBudgetToggle').addEventListener('change', (e) => {
+        state.includeExerciseInBudget = e.target.checked;
+        safeSaveState();
+        renderTodayView();
+      });
+      document.getElementById('saveExerciseBtn').addEventListener('click', () => {
+        const res = updateExercisePreview();
+        state.includeExerciseInBudget = document.getElementById('includeExerciseBudgetToggle').checked;
+        state.exercisesByDate = state.exercisesByDate || {};
+        if (!Array.isArray(state.exercisesByDate[activeDateKey])) state.exercisesByDate[activeDateKey] = [];
+        state.exercisesByDate[activeDateKey].push({ id: 'ex_' + Date.now(), ...res });
+        safeSaveState();
+        document.getElementById('exerciseModal').classList.add('hidden');
+        renderAll();
+        showToast(`🏃 已記錄「${res.name} ${res.minutes} 分鐘」，消耗約 ${res.kcal} kcal！`);
+      });
+
+      document.getElementById('todayExerciseItems').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-ex-btn');
+        if (!btn) return;
+        const id = btn.dataset.delEx;
+        state.exercisesByDate[activeDateKey] = (state.exercisesByDate[activeDateKey] || []).filter(x => x.id !== id);
+        safeSaveState();
+        renderAll();
+        showToast('已移除該筆運動紀錄');
+      });
+    }
+
+    // =========================================================================
     // 11. BOOTSTRAP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       recalculateStreakAndFreezes(true);
       bindEvents();
       bindOnboardingEvents();
+      bindWellnessFeatureEvents();
       initFirebaseAuthIfConfigured();
       updateAuthUI();
       renderAll();
