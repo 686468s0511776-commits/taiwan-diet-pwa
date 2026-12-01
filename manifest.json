@@ -1,0 +1,25 @@
+{
+  "name": "食光記・台灣外食 AI 飲食紀錄",
+  "short_name": "食光記",
+  "description": "專為台灣外食族設計的北歐暖石風 AI 飲食紀錄、熱量拆解與剩餘額度點餐 PWA",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F4F0",
+  "theme_color": "#F5F4F0",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

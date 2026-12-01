@@ -6,6 +6,7 @@
   <title>食光記・台灣外食 AI 飲食紀錄 PWA</title>
   <meta name="description" content="專為台灣外食族設計的北歐暖石風 AI 飲食紀錄、熱量拆解與剩餘額度點餐 PWA" />
   <meta name="theme-color" content="#F5F4F0" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="食光記" />
@@ -678,15 +679,6 @@
             </div>
           </div>
 
-          <details id="firebaseConfigDetails" class="bg-stonebg rounded-xl p-3 text-xs">
-            <summary class="font-medium text-ink cursor-pointer select-none">Firebase 專案連線設定（貼上一次即永久記住）</summary>
-            <div class="mt-2.5 space-y-2">
-              <p class="text-[11px] text-muted leading-relaxed">在 <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-sage underline">Firebase Console</a> 啟用 Authentication（Google 登入）與 Firestore Database，將 Web App 的 Config JSON 貼於下方並儲存，即可在瀏覽器與 iPhone PWA 啟用真實 Google 登入。</p>
-              <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2.5 rounded-lg bg-card border border-hairline text-[11px] font-mono text-ink focus:outline-none focus:border-sage"></textarea>
-              <button id="saveFirebaseConfigBtn" type="button" class="w-full py-2 rounded-lg bg-card border border-hairline text-xs font-medium text-ink hover:border-sage transition">儲存 Firebase 設定</button>
-            </div>
-          </details>
-
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button id="exportJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-stonebg hover:bg-sageLight border border-hairline text-xs font-medium text-ink flex items-center justify-center gap-1.5 transition">
               <i data-lucide="download" class="w-3.5 h-3.5 text-sage"></i>
@@ -1251,6 +1243,18 @@
 
   <script>
     // =========================================================================
+    // 0. FIREBASE CONFIG（部署至 GitHub / Vercel 前貼上你的 Firebase 設定即可啟用真實 Google OAuth）
+    // =========================================================================
+    const FIREBASE_CONFIG = /*__FIREBASE_CONFIG__*/ {
+      apiKey: "",
+      authDomain: "vocabgo-abdaa.firebaseapp.com",
+      projectId: "vocabgo-abdaa",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    } /*__END_FIREBASE_CONFIG__*/;
+
+    // =========================================================================
     // 1. TAIWAN-OPTIMIZED GEMINI SYSTEM PROMPTS (Exportable for Vercel Proxy)
     // =========================================================================
     const TAIWAN_SYSTEM_PROMPTS = {
@@ -1414,7 +1418,6 @@
         minefields: ['白飯', '含糖飲料', '炸物'],
         apiKey: '',
         useVercelProxy: false,
-        firebaseConfig: '',
         keepSignedIn: true,
         loginSkipped: false,
         lastUpdatedAt: 0,
@@ -2878,7 +2881,7 @@
         pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-stonebg text-muted';
       }
 
-      document.getElementById('firebaseConfigInput').value = state.firebaseConfig || '';
+
     }
 
     // =========================================================================
@@ -3161,25 +3164,23 @@
       if (keepToggle) keepToggle.checked = state.keepSignedIn !== false;
     }
 
+    function hasRealFirebaseConfig() {
+      return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+    }
+
     function initFirebaseAuthIfConfigured() {
-      if (typeof firebase === 'undefined') return false;
-      const rawCfg = (state.firebaseConfig || '').trim();
-      if (!rawCfg) {
+      if (typeof firebase === 'undefined' || !hasRealFirebaseConfig()) {
         firebaseReady = false;
         updateAuthUI();
         return false;
       }
 
       try {
-        const cfg = JSON.parse(rawCfg);
-        if (!cfg.apiKey || !cfg.projectId) return false;
-
         if (!firebase.apps.length) {
-          firebase.initializeApp(cfg);
+          firebase.initializeApp(FIREBASE_CONFIG);
         }
         firebaseReady = true;
 
-        // Enforce persistent login so user does NOT need to re-login on reopen
         const persistenceMode = state.keepSignedIn !== false
           ? firebase.auth.Auth.Persistence.LOCAL
           : firebase.auth.Auth.Persistence.SESSION;
@@ -3202,22 +3203,15 @@
     }
 
     async function signInWithGoogleAccount() {
-      if (!firebaseReady) {
-        const ok = initFirebaseAuthIfConfigured();
-        if (!ok) {
-          // Enter app and open Settings tab with Firebase Config drawer
-          state.loginSkipped = true;
-          safeSaveState(true);
-          document.getElementById('dedicatedLoginScreen').classList.add('hidden');
-          document.getElementById('appShell').classList.remove('hidden');
-          document.querySelector('[data-tab="settings"]').click();
-          const det = document.getElementById('firebaseConfigDetails');
-          if (det) det.open = true;
-          showToast('請先於下方貼上一次 Firebase Config JSON，即可啟用 Google 帳號登入並永久記憶！');
-          return;
-        }
+      if (!hasRealFirebaseConfig()) {
+        openInfoModal(
+          '需於 Vercel 正式網址啟用真實 Google 登入',
+          '本按鈕僅使用真實 Firebase Google OAuth 驗證（不提供假帳號登入）。下載後執行桌面「更新食光記.command」自動連結你的 vocabgo-abdaa Firebase 並上架至 Vercel，點擊即可開啟真實 Google「選擇帳戶」視窗。現在體驗請先點「先略過登入」。'
+        );
+        return;
       }
 
+      if (!firebaseReady) initFirebaseAuthIfConfigured();
       try {
         const persistenceMode = state.keepSignedIn !== false
           ? firebase.auth.Auth.Persistence.LOCAL
@@ -3227,20 +3221,16 @@
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         await firebase.auth().signInWithPopup(provider);
-        showToast('已登入 Google 帳號，登入狀態與資料將自動儲存！');
+        showToast('已登入 Google 帳號，登入狀態與資料將自動雲端同步！');
       } catch (err) {
-        // Fallback to redirect for iOS standalone PWA if popup blocked
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-          try {
-            const provider = new firebase.auth.GoogleAuthProvider();
-            await firebase.auth().signInWithRedirect(provider);
-            return;
-          } catch (e2) {
-            showToast(`Google 登入失敗：${e2.message}`);
-            return;
-          }
+        if (err && err.code === 'auth/unauthorized-domain') {
+          showToast('請先將此 Vercel 網域加入 Firebase Authentication → Authorized domains');
+          return;
         }
-        showToast(`Google 登入失敗：${err.message || '請確認網域已加入 Firebase 授權網域'}`);
+        if (err && err.code === 'auth/popup-closed-by-user') {
+          return;
+        }
+        showToast(`Google 登入失敗：${err.message || '請確認使用 Safari/Chrome 正式網址開啟'}`);
       }
     }
 
@@ -3260,6 +3250,8 @@
         await firebase.firestore()
           .collection('users')
           .doc(currentGoogleUser.uid)
+          .collection('apps')
+          .doc('shiguangji')
           .set({ appData: payload, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
 
         const now = new Date();
@@ -3274,13 +3266,13 @@
     async function pullCloudState(uid) {
       if (!firebaseReady || !uid) return;
       try {
-        const doc = await firebase.firestore().collection('users').doc(uid).get();
+        const doc = await firebase.firestore().collection('users').doc(uid).collection('apps').doc('shiguangji').get();
         if (doc.exists && doc.data()?.appData) {
           const cloud = doc.data().appData;
           const localLogs = Object.keys(state.mealsByDate || {}).length;
           const cloudLogs = Object.keys(cloud.mealsByDate || {}).length;
           if ((cloud.lastUpdatedAt || 0) > (state.lastUpdatedAt || 0) || (localLogs === 0 && cloudLogs > 0)) {
-            state = { ...createInitialState(), ...cloud, apiKey: state.apiKey, firebaseConfig: state.firebaseConfig };
+            state = { ...createInitialState(), ...cloud, apiKey: state.apiKey };
             recalculateStreakAndFreezes(false);
             safeSaveState(true);
             renderAll();
@@ -3892,16 +3884,7 @@
         showToast('Gemini AI 連線設定已儲存');
       });
 
-      document.getElementById('saveFirebaseConfigBtn').addEventListener('click', () => {
-        const raw = document.getElementById('firebaseConfigInput').value.trim();
-        if (raw) {
-          try { JSON.parse(raw); } catch (e) { showToast('Firebase JSON 格式有誤，請檢查括號與引號'); return; }
-        }
-        state.firebaseConfig = raw;
-        safeSaveState(true);
-        const ok = initFirebaseAuthIfConfigured();
-        showToast(ok ? 'Firebase 連線成功！現在可點擊上方「使用 Google 帳號登入」。' : '已儲存 Firebase 設定。');
-      });
+
 
       document.getElementById('dedicatedGoogleSignInBtn').addEventListener('click', signInWithGoogleAccount);
       document.getElementById('dedicatedSkipLoginBtn').addEventListener('click', () => {
@@ -3933,8 +3916,11 @@
           await firebase.auth().signOut().catch(() => {});
         }
         currentGoogleUser = null;
+        state.loginSkipped = false;
         lastCloudSyncTime = '';
+        safeSaveState(true);
         updateAuthUI();
+        showDedicatedLoginScreen();
         showToast('已登出 Google 帳號（本機資料仍安全保留）');
       });
 
@@ -4303,6 +4289,13 @@
     // =========================================================================
     // 11. BOOTSTRAP
     // =========================================================================
+    
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       recalculateStreakAndFreezes(true);
       bindEvents();
