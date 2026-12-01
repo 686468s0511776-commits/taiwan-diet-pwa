@@ -6,6 +6,7 @@
   <title>食光記・台灣外食 AI 飲食紀錄 PWA</title>
   <meta name="description" content="專為台灣外食族設計的北歐暖石風 AI 飲食紀錄、熱量拆解與剩餘額度點餐 PWA" />
   <meta name="theme-color" content="#F5F4F0" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="食光記" />
@@ -2011,17 +2012,26 @@
         }
       };
 
-      // Option A: Vercel serverless proxy
+      // Option A: Vercel serverless proxy (with automatic fallback to local key if proxy unavailable)
       if (state.useVercelProxy) {
-        const res = await fetch('/api/gemini', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('Vercel /api/gemini 呼叫失敗');
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        return extractJsonFromText(text);
+        try {
+          const res = await fetch('/api/gemini', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return extractJsonFromText(data.candidates[0].content.parts[0].text);
+          }
+          if (!state.apiKey || !state.apiKey.trim()) {
+            const msg = data?.error?.message || data?.error || `HTTP ${res.status}`;
+            throw new Error(`Vercel /api/gemini 失敗：${msg}`);
+          }
+        } catch (proxyErr) {
+          if (!state.apiKey || !state.apiKey.trim()) throw proxyErr;
+          // Fall through to Option B (local API key)
+        }
       }
 
       // Option B: Direct Gemini API with user's local key
@@ -4943,6 +4953,13 @@
     // =========================================================================
     // 11. BOOTSTRAP
     // =========================================================================
+    
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       recalculateStreakAndFreezes(true);
       bindEvents();
